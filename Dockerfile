@@ -12,7 +12,8 @@ RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin updater \
     && mkdir -p /state /run/secrets \
     && chown updater:updater /state
 
-COPY updater.py /app/updater.py
+COPY --chmod=644 updater.py /app/updater.py
+RUN chmod 755 /app && chmod 644 /app/updater.py
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
