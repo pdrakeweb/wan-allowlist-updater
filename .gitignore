@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+state/
+secrets/
+.env
+compose.yml
+*.pem
+*.key
+oci_*
+ssh_key*
+known_hosts
