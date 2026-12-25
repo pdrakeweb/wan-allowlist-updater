@@ -1,0 +1,47 @@
+# Example Compose service. Copy to compose.yml and adjust paths/hosts.
+#
+# Credentials live OUTSIDE the container in a host directory, e.g.:
+#   /home/youruser/wan-allowlist/secrets/   (directory mode 700)
+#     oci_security_list_id   (file mode 600, one line)
+#     oci_tenancy_ocid       (600)
+#     oci_user_ocid          (600)
+#     oci_fingerprint        (600)
+#     oci_api_key.pem        (600, OCI API signing key)
+#     ssh_key                (600, SSH private key for the forced command)
+#     oci_key_passphrase     (600, optional, only if the key has one)
+# That directory is bind-mounted read-only at /run/secrets.
+# No credentials in the image, in this file, or in environment
+# variables: env below is non-secret configuration only.
+#
+# Note: the container runs as uid 10001, so the secrets directory and
+# files must be readable by that uid (e.g. chown 10001, or group-read
+# with the container user in that group) while staying 700/600 for
+# everyone else.
+
+services:
+  wan-allowlist-updater:
+    build: .
+    image: wan-allowlist-updater:latest
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp
+    environment:
+      # Non-secret configuration only.
+      INTERVAL_SEC: "300"
+      WAN1_ISP_SUBSTR: "Armstrong"
+      WAN2_ISP_SUBSTR: "T-Mobile"
+      WAN1_PREFIX_LEN: "24"
+      # INITIAL_WAN1_CIDR: "203.0.113.0/24"   # optional seed
+      OCI_REGION: "us-ashburn-1"
+      SSH_HOST: "host.example.com"
+      SSH_USER: "wan-allowlist"
+      # SSH_PORT: "22"
+      # DRY_RUN: "1"
+    volumes:
+      - ./state:/state
+      - /home/youruser/wan-allowlist/secrets:/run/secrets:ro
