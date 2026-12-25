@@ -1,6 +1,6 @@
 # wan-allowlist-updater
 
-Repository: https://github.com/OWNER/wan-allowlist-updater
+Repository: https://github.com/pdrakeweb/wan-allowlist-updater
 
 A small container that keeps a public DNS (53/tcp+udp) and
 DNS-over-TLS (853/tcp) source allowlist current when the home WAN
